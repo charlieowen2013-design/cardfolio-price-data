@@ -1,0 +1,31 @@
+name: Update Cardmarket price data
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "30 4 * * *"
+permissions:
+  contents: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Download and compact Cardmarket data
+        run: node scripts/fetch-price-guide.mjs
+      - name: Publish data-only branch
+        run: |
+          mkdir -p /tmp/cardfolio-publish
+          cp -R data /tmp/cardfolio-publish/data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan data
+          git rm -rf . || true
+          cp -R /tmp/cardfolio-publish/data ./data
+          git add data
+          git commit -m "Refresh Cardmarket price data"
+          git push --force origin data
