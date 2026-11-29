@@ -20,12 +20,12 @@ jobs:
       - name: Publish data-only branch
         run: |
           mkdir -p /tmp/cardfolio-publish
-          cp -R data /tmp/cardfolio-publish/data
+          cp -R data/. /tmp/cardfolio-publish/
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout --orphan data
           git rm -rf . || true
-          cp -R /tmp/cardfolio-publish/data ./data
-          git add data
+          cp -R /tmp/cardfolio-publish/. .
+          git add manifest.json mtg pokemon
           git commit -m "Refresh Cardmarket price data"
           git push --force origin data
