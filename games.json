@@ -1,0 +1,4 @@
+{
+  "mtg": { "idGame": 1, "label": "Magic: The Gathering" },
+  "pokemon": { "idGame": 6, "label": "Pokémon" }
+}
