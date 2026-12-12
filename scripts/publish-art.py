@@ -28,7 +28,10 @@ with tempfile.TemporaryDirectory() as temp:
     def cards(i):download(page+'?series='+i,folder/('op'+i))
     with ThreadPoolExecutor(4) as pool:list(pool.map(cards,sorted(series)))
     run('build-bandai-art',folder)
-    run('reconcile-bandai')
+    from reconcile_sources import reconcile
+    for game, number in [('gundam',24),('onepiece',18)]:
+        download(f'https://www.kolektocards.com/data/{game}/cards.json',folder/game)
+        reconcile(game,json.loads((folder/game).read_text()),json.loads((folder/f'p{number}').read_text()))
     download('https://www.kolektocards.com/data/digimon/cards.json',folder/'digimon')
     run('build-digimon',folder/'p17',folder/'sealed17',folder/'digimon')
     download('https://github.com/iconmaster5326/YGOJSON/releases/download/v1/aggregate.zip',folder/'ygo.zip')
