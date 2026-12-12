@@ -1,0 +1,33 @@
+name: Publish game artwork references
+on:
+  push:
+    branches: [main]
+    paths: ['scripts/publish-art.py','scripts/reconcile-bandai.py','scripts/build-*.py','scripts/cyberpunk-listing-evidence.json','.github/workflows/printing-art.yml']
+  schedule:
+    - cron: '37 5 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: printing-art
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare data branch
+        run: |
+          if git ls-remote --heads origin printing-art | grep -q refs/heads; then
+            git fetch origin printing-art
+            git worktree add --detach ../mobile-data FETCH_HEAD
+          else
+            git worktree add --orphan -b printing-art ../mobile-data
+          fi
+      - run: python scripts/publish-art.py ../mobile-data
+      - name: Publish completed snapshot
+        working-directory: ../mobile-data
+        run: |
+          git add -- '*.json'
+          if ! git diff --cached --quiet; then
+            git -c user.name=Cardfolio -c user.email=actions@users.noreply.github.com commit -m 'Refresh mobile catalogues'
+            git push origin HEAD:refs/heads/printing-art
+          fi
