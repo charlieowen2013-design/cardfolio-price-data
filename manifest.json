@@ -1,0 +1,19 @@
+{
+  "generatedAt": "2026-12-26T11:09:10.932Z",
+  "games": {
+    "mtg": {
+      "ok": true,
+      "idGame": 1,
+      "prices": 129055,
+      "products": 125712,
+      "sourceCreatedAt": "2026-12-26T02:44:31+0100"
+    },
+    "pokemon": {
+      "ok": true,
+      "idGame": 6,
+      "prices": 76393,
+      "products": 76636,
+      "sourceCreatedAt": "2026-12-26T02:44:40+0100"
+    }
+  }
+}
